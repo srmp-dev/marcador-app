@@ -682,7 +682,7 @@ function firstEntry(){
 }
 function accountReady(fresh){
   lsSet("owner", user.uid);
-  if(syncCode){ lsSet("old_code", syncCode); syncCode = null; lsSet("sync_code", null); }
+  if(syncCode){ if(!lsGet("old_code")) lsSet("old_code", syncCode); syncCode = null; lsSet("sync_code", null); }
   if(S.profile.uid!==user.uid){ S.profile.uid = user.uid; S.profile.upd = Date.now(); }
   if(!S.profile.name && user.displayName){ S.profile.name = user.displayName.split(" ")[0].slice(0,24); S.profile.upd = Date.now(); }
   acct.ready = true; save(true); applyTheme(); listen(); syncNow(); listenCrews();
