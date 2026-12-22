@@ -94,9 +94,6 @@ svg.ch{ display:block; width:100%; } svg.ch text{ fill:var(--mute); font:13px va
 
 /* grupos */
 .crew{ background:var(--rest); color:var(--onrest); padding:calc(var(--sat) + 10px) var(--gut) 24px; border-radius:0 0 28px 28px; } .crew .disp{ font-size:clamp(40px,12vw,60px); overflow-wrap:anywhere; } .crew .top{ padding:0 0 12px; } .crew .btn{ background:var(--onrest); color:#fff; }
-.prog{ height:16px; border-radius:8px; background:rgba(4,19,47,.2); overflow:hidden; margin:12px 0 8px; } .prog i{ display:block; height:100%; background:var(--onrest); border-radius:8px; }
-.mem{ display:grid; grid-template-columns:22px 40px 1fr auto; gap:10px; align-items:center; padding:11px 0; border-bottom:1px solid var(--line); } .mem:last-child{ border:0; } .mem>.disp{ font-size:24px; color:var(--mute); } .mem .sc{ font-size:32px; text-align:right; } .mem .sc small{ font-size:19px; color:var(--mute); }
-.lamps{ display:flex; gap:4px; margin-top:5px; } .lamps i{ width:16px; height:7px; border-radius:3px; background:var(--card2); } .lamps .on{ background:var(--acc); }
 .ev{ display:grid; grid-template-columns:40px 1fr auto; gap:12px; padding:13px 0; border-bottom:1px solid var(--line); align-items:start; } .ev:last-child{ border:0; }
 .cheer{ min-width:48px; min-height:44px; padding:0 12px; border-radius:12px; background:var(--card); display:inline-flex; gap:6px; align-items:center; justify-content:center; font-weight:600; } .cheer[aria-pressed=true]{ background:var(--acc); color:var(--onacc); }
 
@@ -140,9 +137,10 @@ nav button{ min-height:56px; display:grid; justify-items:center; align-content:c
 /* plan del grupo: siempre en azul, dentro y fuera */
 .gtag{ display:inline-flex; align-items:center; gap:6px; background:var(--rest); color:var(--onrest); font-weight:600; font-size:14px; border-radius:99px; padding:3px 12px; margin-top:6px; max-width:100%; }
 .gbox{ background:var(--rest); color:var(--onrest); border-radius:20px; padding:14px 16px 4px; } .gbox .sech{ margin:0; min-height:44px; } .gbox h2{ display:flex; gap:8px; align-items:center; overflow-wrap:anywhere; } .gbox .li{ border-color:rgba(4,19,47,.22); } .gbox .li .s{ color:inherit; } .gbox .li .s b{ color:inherit!important; } .gbox .play{ background:var(--onrest); color:var(--rest); }
-.who{ display:flex; align-items:center; gap:4px; width:100%; margin-top:10px; min-height:44px; } .wv{ position:relative; opacity:.45; } .wv.ok,.wv:has(i){ opacity:1; } .wv i{ position:absolute; right:-3px; bottom:-3px; min-width:17px; height:17px; border-radius:9px; background:var(--ink); color:var(--bg); font:700 13px/17px var(--ui); text-align:center; } .wv i svg.i{ width:11px; height:11px; stroke-width:4; vertical-align:-1px; } .wv.ok i{ background:var(--acc); color:var(--onacc); }
-.res{ align-items:start; } .res .link{ min-height:36px; } .res>.disp:first-child{ line-height:40px; } .res .sc{ line-height:40px; white-space:nowrap; } .res.yo{ background:var(--card); border-radius:16px; border:0; padding-inline:10px; margin-inline:-10px; }
-.rv{ font-weight:600; margin-top:10px; } .mem p.sm{ line-height:1.4; }
+.gc .tr{ border-top:1px solid var(--line); } .tr{ display:grid; grid-template-columns:18px 32px 1fr auto; gap:10px; align-items:center; padding:9px 0; } .tr>.disp{ font-size:22px; color:var(--mute); } .tr>b{ font-size:18px; } .tr.no>b,.tr.no .av{ opacity:.5; } .tr.no>b{ font-weight:500; font-size:15px; } .tr.yo p.b{ color:var(--acct); } section>.tr{ border-bottom:1px solid var(--line); }
+.s3{ margin:14px 0 6px; padding:0; list-style:none; counter-reset:n; display:grid; gap:10px; } .s3 li{ counter-increment:n; display:flex; gap:12px; align-items:center; font-weight:500; } .s3 li::before{ content:counter(n); width:30px; height:30px; border-radius:50%; background:var(--rest); color:var(--onrest); display:grid; place-items:center; font-weight:700; flex:none; }
+.rv{ font-weight:600; margin-top:10px; }
+.crew .av{ box-shadow:0 0 0 2px var(--onrest); }
 </style>
 </head>
 <body>
@@ -581,14 +579,10 @@ var Core = (function(){
     return o;
   }
   function weekDone(x, ws){ if(!x) return 0; var a = dayKey(ws), z = dayKey(addDays(ws,6)); return Object.keys(x.d).filter(function(k){ return k>=a && k<=z; }).length; }
-  function better(x){ return x && x.f && x.b && x.b.s<x.f ? Math.round((x.f-x.b.s)/x.f*100) : 0; }
-  // rows: [{id, name, x: resumen}]. how: t tiempo, r repeticiones, m mejora propia, h solo hacerla
-  function rank(rows, v, how, ws){
-    return rows.map(function(r){
-      var x = r.x && r.x.v===v && r.x.n ? r.x : null, ok = !!x, sc = 0;
-      if(x){ if(how==="t"){ ok = !!x.b; sc = x.b ? 1e6-x.b.s : x.l.p; } else if(how==="r") sc = x.br; else if(how==="m"){ ok = !!x.b; sc = x.b ? 1000+better(x) : x.l.p; } else sc = weekDone(x,ws); }
-      return Object.assign({}, r, { x:x, ok:ok, sc:sc });
-    }).sort(function(a,b){ return (!!b.x-!!a.x) || b.sc-a.sc || (a.name<b.name?-1:1); });
+  // rows: [{id, name, x: resumen}]. Primero quien la ha completado, por tiempo; luego quien la dejó a medias
+  function rank(rows, v){
+    return rows.map(function(r){ var x = r.x && r.x.v===v && r.x.n ? r.x : null; return Object.assign({}, r, { x:x, ok:!!(x && x.b), sc:!x ? -1 : x.b ? 1e6-x.b.s : x.l.p }); })
+      .sort(function(a,b){ return b.sc-a.sc || (a.name<b.name?-1:1); });
   }
 
   function ics(plan, routines, hour, now){
@@ -643,7 +637,7 @@ var Core = (function(){
     cleanSession:cleanSession, blank:blank, normalize:normalize, merge:merge, same:same, stable:stable, forCloud:forCloud, dayStart:dayStart, addDays:addDays, dow:dow,
     weekStart:weekStart, dayKey:dayKey, weekCount:weekCount, streak:streak, workSec:workSec, queue:queue, duration:duration, lastFor:lastFor, best:best,
     records:records, short:short, kg:kg, suggest:suggest, zones:zones, exercises:exercises, publicMember:publicMember, memberSum:memberSum, ics:ics,
-    withLevel:withLevel, percent:percent, FULL:FULL, HALF:HALF, results:results, cleanRes:cleanRes, weekDone:weekDone, better:better, rank:rank,
+    withLevel:withLevel, percent:percent, FULL:FULL, HALF:HALF, results:results, cleanRes:cleanRes, weekDone:weekDone, rank:rank,
     pack:pack, unpack:unpack, TPL:TPL, PAUSE:PAUSE };
 })();
 
@@ -651,7 +645,7 @@ var Core = (function(){
 "use strict";
 /* ============ estado, guardado y nube ============ */
 var DEMO = window.MARCADOR_DEMO || null;
-var PFX = DEMO ? "marcador_demo2_" : "marcador_";
+var PFX = DEMO ? "marcador_demo3_" : "marcador_";
 var HOME_URL = "https://srmp-dev.github.io/marcador-app/";
 var mem = {}; // si el navegador no deja guardar, al menos dura mientras la página está abierta
 function lsGet(k){ try{ var v = localStorage.getItem(PFX+k); return v==null && k in mem ? mem[k] : v; }catch(e){ return k in mem ? mem[k] : null; } }
@@ -917,16 +911,15 @@ function listenCrews(){
   });
 }
 function cleanCrew(id, d){
-  var o = { id:id, name:Core.str(d.name,40)||"Grupo", owner:Core.str(d.owner,40), members:{}, feed:[], cheers:{}, routines:[], plan:[], res:{}, admins:{}, chal:null }, k;
+  var o = { id:id, name:Core.str(d.name,40)||"Grupo", owner:Core.str(d.owner,40), members:{}, feed:[], cheers:{}, routines:[], plan:[], res:{}, admins:{} }, k;
   for(k in (d.members||{})){ var m = d.members[k]; if(m) o.members[k] = { id:k, n:Core.str(m.n,24)||"Sin nombre", c:Math.round(Core.num(m.c,0,5,0)), g:Math.round(Core.num(m.g,1,7,3)), st:Math.round(Core.num(m.st,0,999,0)), d:m.d||{} }; }
-  for(k in (d.feed||{})){ var f = d.feed[k]; if(f && f.ts) o.feed.push({ id:k, u:Core.str(f.u,40), ts:Core.num(f.ts,0,1e15,0), t:Core.str(f.t,12), x:Core.str(f.x,80), g:Core.str(f.g,40), m:Math.round(Core.num(f.m,0,1440,0)), s:Math.round(Core.num(f.s,0,86400,0)), k:Math.round(Core.num(f.k,0,999,0)), p:(Array.isArray(f.p)?f.p:[]).slice(0,6).map(function(x){ return Core.str(x,120); }) }); }
+  for(k in (d.feed||{})){ var f = d.feed[k]; if(f && f.ts && f.t!=="chal") o.feed.push({ id:k, u:Core.str(f.u,40), ts:Core.num(f.ts,0,1e15,0), t:Core.str(f.t,12), x:Core.str(f.x,80), g:Core.str(f.g,40), m:Math.round(Core.num(f.m,0,1440,0)), s:Math.round(Core.num(f.s,0,86400,0)), k:Math.round(Core.num(f.k,0,999,0)), p:(Array.isArray(f.p)?f.p:[]).slice(0,6).map(function(x){ return Core.str(x,120); }) }); }
   for(k in (d.cheers||{})) o.cheers[k] = Object.keys(d.cheers[k]||{});
   for(k in (d.routines||{})){ var r = d.routines[k]; if(r){ var c = Core.cleanRoutine(r); c.id = k; c.by = Core.str(r.by,40); c.ts = Core.num(r.ts,0,1e15,0); o.routines.push(c); } }
-  for(k in (d.plan||{})){ var q = d.plan[k]; if(q){ var pr = Core.cleanRoutine(q); pr.rid = Core.str(k,40); pr.id = "g:"+id+":"+pr.rid; pr.g = true; pr.crew = id; pr.v = Math.round(Core.num(q.v,1,9999,1)); pr.wk = Math.round(Core.num(q.wk,1,7,1)); pr.how = ["t","r","m","h"].indexOf(q.how)>-1?q.how:"t"; if(pr.steps.length) o.plan.push(pr); } }
+  for(k in (d.plan||{})){ var q = d.plan[k]; if(q){ var pr = Core.cleanRoutine(q); pr.rid = Core.str(k,40); pr.id = "g:"+id+":"+pr.rid; pr.g = true; pr.crew = id; pr.v = Math.round(Core.num(q.v,1,9999,1)); if(pr.steps.length) o.plan.push(pr); } }
   o.plan.sort(function(a,b){ return a.ord-b.ord || (a.rid<b.rid?-1:1); });
   for(k in (d.res||{})) o.res[k] = Core.cleanRes(d.res[k]);
   for(k in (d.admins||{})) o.admins[k] = 1;
-  if(d.chal && d.chal.to) o.chal = { m:d.chal.m==="min"?"min":"n", goal:Math.round(Core.num(d.chal.goal,1,99999,10)), from:Core.str(d.chal.from,8), to:Core.str(d.chal.to,8) };
   o.feed.sort(function(a,b){ return b.ts-a.ts; }); o.routines.sort(function(a,b){ return b.ts-a.ts; });
   return o;
 }
@@ -964,7 +957,7 @@ function needName(then){
 function cloudReady(){ if(cloud.db && navigator.onLine!==false) return true; toast("Necesitas conexión para esto."); return false; }
 function createCrew(name){
   if(!cloudReady()) return;
-  var id = Core.code(8), d = { kind:"crew", name:name.slice(0,40), owner:S.profile.uid, createdAt:Date.now(), members:{}, admins:{}, feed:{}, cheers:{}, plan:{}, res:{}, routines:{}, chal:null };
+  var id = Core.code(8), d = { kind:"crew", name:name.slice(0,40), owner:S.profile.uid, createdAt:Date.now(), members:{}, admins:{}, feed:{}, cheers:{}, plan:{}, res:{}, routines:{} };
   d.members[S.profile.uid] = me();
   crewRef(id).set(d).then(function(){ S.crews.push({ id:id, upd:Date.now() }); save(); listenCrews(); closeSheet(); go("grupo",id); inviteSheet(id, name); })
     .catch(function(){ toast("No se ha podido crear el grupo. Inténtalo de nuevo."); });
@@ -978,7 +971,7 @@ function joinPrompt(raw){
   crewRef(id).get().then(function(doc){
     if(!doc.exists) return toast("No hay ningún grupo con ese código.");
     var c = cleanCrew(id, doc.data()), n = Object.keys(c.members).length;
-    ask("¿Te unes a "+c.name+"?", (n===1?"Hay 1 persona":"Hay "+n+" personas")+". Verán tu nombre, qué días entrenas, cuánto duran tus sesiones, tus récords y tus resultados en las rutinas del grupo. Tus notas no se comparten.",
+    ask("¿Te unes a "+c.name+"?", (n===1?"Hay 1 persona":"Hay "+n+" personas")+". Verán tu nombre, lo que entrenas y tus tiempos. Tus notas no se comparten.",
       [["Unirme",function(){ closeSheet(); needName(function(){
         var ev = Core.uid(), up = {}; up["members."+S.profile.uid] = me(); up["feed."+ev] = { u:S.profile.uid, ts:Date.now(), t:"join" };
         crewRef(id).update(up).then(function(){ S.crews.push({ id:id, upd:Date.now() }); save(); listenCrews(); go("grupo",id); }).catch(function(){ toast("No se ha podido entrar en el grupo."); });
@@ -1059,7 +1052,7 @@ function download(name, data, type){
 }
 /* ============ interfaz: utilidades ============ */
 var app = document.getElementById("app"), pending = { crew:null };
-var V = { n:"hoy", a:null }, T0 = { rut:"mias", q:"", zone:"", len:"", open:null, histN:15, crew:"plan" };
+var V = { n:"hoy", a:null }, T0 = { rut:"mias", q:"", zone:"", len:"", open:null, histN:15 };
 var DAYS = ["lunes","martes","miércoles","jueves","viernes","sábado","domingo"], DL = ["L","M","X","J","V","S","D"];
 function e(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]; }); }
 function val(id){ var x = document.getElementById(id); return x ? x.value : ""; }
@@ -1148,7 +1141,7 @@ function meta(r){ return plural(r.steps.length,"ejercicio")+" · "+mins(Core.dur
 VIEWS.hoy = function(){
   var now = Date.now(), d = Core.dow(now), done = trained(now), plan = S.plan.days, r = routine(plan[d]), ws = Core.weekStart(now), wc = Core.weekCount(S.sessions, ws), h = "";
   h += '<div class="hero"><div class="bar"><span class="disp">Marcador</span><button data-a="go" data-x="yo" aria-label="Perfil y ajustes">'+av(S.profile.name||"Yo",0)+'</button></div>';
-  var gp = groupRoutines(), gt = gp.filter(function(x){ return myWeek(x)<x.wk; })[0], planned_ = Object.keys(plan).some(function(k){ return routine(plan[k]); });
+  var gp = groupRoutines(), gt = gp.filter(function(x){ return !myWeek(x); })[0], planned_ = Object.keys(plan).some(function(k){ return routine(plan[k]); });
   if(!r && !planned_ && gt) r = gt; // sin plan propio, manda lo que te falta del grupo
   if(!S.routines.length && !gp.length){
     h += '<h1 class="disp">Monta tu marcador</h1><p>Empieza con una rutina corta. Podrás cambiarla cuando quieras.</p>'+btn("Elegir una rutina hecha","explorar",null,"ink big full")+
@@ -1157,7 +1150,7 @@ VIEWS.hoy = function(){
     var s = done[0];
     h += '<p>Hoy ya está hecho</p><h1 class="disp">'+e(s.name)+'</h1><p>'+mmss(s.sec)+(s.pr.length?" · "+plural(s.pr.length,"récord","récords"):"")+'</p>'+btn("Ver la sesión","go2","sesion|"+s.id,"ink big full")+'</div>';
   }else if(r){
-    h += '<p>'+(r.g?"Te toca del plan de "+e(crews[r.crew].name):"Hoy toca")+'</p><h1 class="disp">'+e(r.name)+'</h1><p>'+meta(r)+'</p>'+btn("Empezar","start",r.id,"ink big full","play")+'</div>';
+    h += '<p>'+(r.g?"Te falta en "+e(crews[r.crew].name):"Hoy toca")+'</p><h1 class="disp">'+e(r.name)+'</h1><p>'+meta(r)+'</p>'+btn("Empezar","start",r.id,"ink big full","play")+'</div>';
   }else{
     var any = Object.keys(plan).some(function(k){ return routine(plan[k]); }), nx = null;
     for(var i=1;i<7&&!nx;i++) if(routine(plan[(d+i)%7])) nx = i;
@@ -1247,7 +1240,7 @@ VIEWS.editar = function(id){
     return b+'</div>';
   }).join("");
   h += btn("Añadir ejercicio","pick",null,"full","plus")+'</section><section class="box">'+stepper("R","rounds","Vueltas completas",r.rounds,1)+'<p class="mute sm" style="margin-top:8px">Repite toda la lista de ejercicios. Déjalo en 1 si ya trabajas por series.</p></section>';
-  return h+'<div class="foot">'+btn(id==="draft"?"Guardar en el plan":"Listo","saved",id,"go")+'</div></div>';
+  return h+'<div class="foot">'+btn(id==="draft"?"Guardar para todos":"Listo","saved",id,"go")+'</div></div>';
 };
 var picked = [];
 function pickSheet(){ picked = []; T0.zone = ""; sheet('<h2>Añadir ejercicios</h2><input type="search" id="xq" placeholder="Buscar o escribir uno nuevo" aria-label="Buscar ejercicio" style="margin-top:14px"><div class="chips" id="xz" style="margin-block:8px"></div><div id="xl" style="min-height:44dvh"></div><div class="acts" style="position:sticky;bottom:-22px;background:var(--bg);padding:10px 0;margin-top:0"><button class="btn go big" data-a="addpick" id="xa">Añadir</button></div>'); pickList(); }
@@ -1262,7 +1255,7 @@ function pickList(){
 /* ---------- plan semanal ---------- */
 function planSheet(){
   sheet('<h2>Tu semana</h2><p class="mute" style="margin-top:6px">Elige qué toca cada día. Descansar no rompe la racha: cuenta llegar a tu objetivo semanal.</p><div style="margin:16px 0;display:grid;gap:10px">'+DAYS.map(function(d,i){
-    return '<label class="row"><span class="b" style="width:92px;text-transform:capitalize">'+d+'</span><select class="grow" data-plan="'+i+'" id="pl'+i+'"><option value="">Descanso</option>'+S.routines.map(function(r){ return '<option value="'+r.id+'"'+(S.plan.days[i]===r.id?" selected":"")+'>'+e(r.name)+'</option>'; }).join("")+S.crews.map(function(c){ var g = crews[c.id]; return g && g.plan && g.plan.length ? '<optgroup label="Plan de '+e(g.name)+'">'+g.plan.map(function(r){ return '<option value="'+r.id+'"'+(S.plan.days[i]===r.id?" selected":"")+'>'+e(r.name)+'</option>'; }).join("")+'</optgroup>' : ""; }).join("")+'</select></label>'; }).join("")+
+    return '<label class="row"><span class="b" style="width:92px;text-transform:capitalize">'+d+'</span><select class="grow" data-plan="'+i+'" id="pl'+i+'"><option value="">Descanso</option>'+S.routines.map(function(r){ return '<option value="'+r.id+'"'+(S.plan.days[i]===r.id?" selected":"")+'>'+e(r.name)+'</option>'; }).join("")+S.crews.map(function(c){ var g = crews[c.id]; return g && g.plan && g.plan.length ? '<optgroup label="'+e(g.name)+'">'+g.plan.map(function(r){ return '<option value="'+r.id+'"'+(S.plan.days[i]===r.id?" selected":"")+'>'+e(r.name)+'</option>'; }).join("")+'</optgroup>' : ""; }).join("")+'</select></label>'; }).join("")+
     '</div><div class="box">'+stepper("P","goal","Objetivo (días)",S.plan.goal,1)+'</div><div class="acts"><button class="btn go big" data-a="fn" data-x="0">Guardar</button>'+btn("Poner avisos en mi calendario","icsask",null,"line","cal")+'</div>', savePlan);
 }
 function readPlan(){
@@ -1326,64 +1319,47 @@ function summaryText(s){
 
 /* ---------- grupos ---------- */
 VIEWS.grupos = function(){
+  if(S.crews.length===1 && crews[S.crews[0].id] && crews[S.crews[0].id].members) return VIEWS.grupo(S.crews[0].id, true); // con un solo grupo, directo a él
   var h = top_("Grupos", S.crews.length?ib("plus","Crear o unirse a un grupo","crewadd"):"")+'<div class="pad">';
-  if(!S.crews.length) return h+'<div class="empty"><p class="disp">Entrenar acompañado cuesta menos</p><p class="mute">Crea un grupo con amigos o familia. Veréis quién ha entrenado, os animaréis y seguiréis el mismo plan de rutinas, cada uno a su nivel.</p>'+btn("Crear un grupo","crewnew",null,"go full big")+btn("Tengo un código","crewjoin",null,"line full")+'</div></div>';
+  if(!S.crews.length) return h+'<div class="empty"><p class="disp">Entrena con tu gente</p>'+steps3()+btn("Crear un grupo","crewnew",null,"go full big")+btn("Tengo una invitación","crewjoin",null,"line full")+'</div></div>';
   return h+S.crews.map(function(c){ var g = crews[c.id];
     if(!g) return '<div class="li"><p class="mute">'+(cloud.db?"Cargando…":"Sin conexión")+'</p></div>';
     if(g.gone || g.err) return '<div class="li"><p class="grow mute">'+(g.gone?"Este grupo ya no existe":"No se puede abrir este grupo ahora")+'</p>'+(g.gone?btn("Quitar","crewdrop",c.id,"s"):"")+'</div>';
-    var b = board(g), dn = b.filter(function(m){ return m.n>=m.g; }).length;
-    return '<button class="li" data-a="go2" data-x="grupo|'+c.id+'"><div class="grow"><div class="t" style="font-size:18px">'+e(g.name)+'</div><div class="s">'+plural(b.length,"persona")+' · '+(dn?dn+" con el objetivo cumplido":"semana en marcha")+'</div><div class="row" style="gap:0;margin-top:8px">'+b.slice(0,6).map(function(m){ return av(m.n0,m.c,"sm2"); }).join("")+'</div></div>'+ic("next")+'</button>'; }).join("")+'</div>';
+    var k = Object.keys(g.members); return '<button class="li" data-a="go2" data-x="grupo|'+c.id+'"><div class="grow"><div class="t" style="font-size:18px">'+e(g.name)+'</div><div class="s">'+plural(k.length,"persona")+' · '+plural(g.plan.length,"rutina")+'</div></div><div class="row" style="gap:0">'+k.slice(0,4).map(function(q){ return av(g.members[q].n,g.members[q].c,"sm2"); }).join("")+'</div>'+ic("next")+'</button>'; }).join("")+'</div>';
 };
-function board(g){
-  if(g.plan.length) return boardPlan(g);
-  var ws = Core.weekStart(Date.now()), a = Core.dayKey(ws), z = Core.dayKey(Core.addDays(ws,6));
-  return Object.keys(g.members).map(function(k){ var m = g.members[k], x = Core.memberSum(m,a,z); return { id:k, n0:m.n, c:m.c, g:m.g, st:m.st, n:x.n, min:x.m }; })
-    .sort(function(p,q){ return Math.min(1,q.n/q.g)-Math.min(1,p.n/p.g) || q.st-p.st || q.min-p.min || (p.n0<q.n0?-1:1); });
-}
+function steps3(){ return '<ol class="s3"><li>Poned una rutina.</li><li>Que cada uno la haga cuando pueda.</li><li>Mirad los tiempos de todos.</li></ol>'; }
 function evRow(c, f){
-  var m = c.members[f.u] || { n:"Alguien", c:5 }, ch = c.cheers[f.id]||[], mine = ch.indexOf(S.profile.uid)>-1, who = '<b>'+e(f.u===S.profile.uid?"Tú":m.n)+'</b> ', tx;
-  if(f.t==="join") tx = who+(f.u===S.profile.uid?"te has unido":"se ha unido")+" al grupo"; else if(f.t==="rut") tx = who+(f.u===S.profile.uid?"has":"ha")+" propuesto <b>"+e(f.x)+"</b>"; else if(f.t==="plan") tx = who+(f.u===S.profile.uid?"has":"ha")+" puesto en el plan <b>"+e(f.x)+"</b>"; else if(f.t==="upd") tx = who+(f.u===S.profile.uid?"has":"ha")+" cambiado <b>"+e(f.x)+"</b>. Los tiempos empiezan de cero"; else if(f.t==="chal") tx = who+(f.u===S.profile.uid?"has":"ha")+" propuesto un reto: <b>"+e(f.x)+"</b>"; else tx = who+(f.u===S.profile.uid?"has":"ha")+" hecho <b>"+e(f.x)+"</b>";
-  return '<div class="ev">'+av(m.n,m.c)+'<div><p style="line-height:1.4">'+tx+'</p><p class="mute sm">'+ago(f.ts)+(f.s?" · en "+mmss(f.s):f.m?" · "+f.m+" min":"")+(f.k?" · "+plural(f.k,"serie"):"")+'</p>'+(f.t==="ses" && f.g && c.plan.some(function(p){ return p.rid===f.g; })?'<span class="gtag">'+ic("group")+'Del plan</span>':"")+f.p.map(function(p){ return '<p class="sm b" style="color:var(--acct)">'+ic("flame")+' '+e(p)+'</p>'; }).join("")+'</div><button class="cheer" data-a="cheer" data-x="'+c.id+"|"+e(f.id)+'" aria-pressed="'+mine+'" aria-label="Dar ánimos">'+ic("flame")+(ch.length||"")+'</button></div>';
+  var m = c.members[f.u] || { n:"Alguien que ya no está", c:5 }, ch = c.cheers[f.id]||[], mine = ch.indexOf(S.profile.uid)>-1, who = '<b>'+e(f.u===S.profile.uid?"Tú":m.n)+'</b> ', tx;
+  if(f.t==="join") tx = who+(f.u===S.profile.uid?"te has unido":"se ha unido")+" al grupo"; else if(f.t==="rut") tx = who+(f.u===S.profile.uid?"has":"ha")+" sugerido <b>"+e(f.x)+"</b>"; else if(f.t==="plan") tx = who+(f.u===S.profile.uid?"has":"ha")+" añadido <b>"+e(f.x)+"</b>"; else if(f.t==="upd") tx = who+(f.u===S.profile.uid?"has":"ha")+" cambiado <b>"+e(f.x)+"</b>. Los tiempos empiezan de cero"; else tx = who+(f.u===S.profile.uid?"has":"ha")+" hecho <b>"+e(f.x)+"</b>";
+  return '<div class="ev">'+av(m.n,m.c)+'<div><p style="line-height:1.4">'+tx+'</p><p class="mute sm">'+ago(f.ts)+(f.s?" · en "+mmss(f.s):f.m?" · "+f.m+" min":"")+(f.k?" · "+plural(f.k,"serie"):"")+'</p>'+(f.t==="ses" && f.g && c.plan.some(function(p){ return p.rid===f.g; })?'<span class="gtag">'+ic("group")+'Del grupo</span>':"")+f.p.map(function(p){ return '<p class="sm b" style="color:var(--acct)">'+ic("flame")+' '+e(p)+'</p>'; }).join("")+'</div><button class="cheer" data-a="cheer" data-x="'+c.id+"|"+e(f.id)+'" aria-pressed="'+mine+'" aria-label="Dar ánimos">'+ic("flame")+(ch.length||"")+'</button></div>';
 }
-VIEWS.grupo = function(id){
+/* Una sola pantalla y una sola idea: las rutinas del grupo y el tiempo de cada uno */
+VIEWS.grupo = function(id, only){
   var g = crews[id]; if(!g || !g.members) return topB()+'<p class="pad mute">'+(g&&g.gone?"Este grupo ya no existe.":g&&g.err?"No se puede abrir este grupo ahora.":"Cargando…")+'</p>';
-  var b = board(g), now = Date.now(), tot, goal, lab, ch = g.chal;
-  if(ch && Core.dayKey(now)>ch.to) ch = null;
-  if(ch){ tot = Object.keys(g.members).reduce(function(a,k){ return a+Core.memberSum(g.members[k],ch.from,ch.to)[ch.m==="min"?"m":"n"]; },0); goal = ch.goal; lab = (ch.m==="min"?" minutos":" días de entreno")+" entre todos, hasta el "+date(new Date(+ch.to.slice(0,4),+ch.to.slice(4,6)-1,+ch.to.slice(6)).getTime()); }
-  else if(g.plan.length){ tot = b.reduce(function(a,m){ return a+m.n; },0); goal = b.reduce(function(a,m){ return a+m.g; },0); lab = " sesiones del plan esta semana, entre todos"; }
-  else{ tot = b.reduce(function(a,m){ return a+m.n; },0); goal = b.reduce(function(a,m){ return a+m.g; },0); lab = " días de entreno esta semana, sumando los objetivos de todos"; }
-  var h = '<div class="crew"><div class="top"><button class="ib back" data-a="back" aria-label="Volver">'+ic("back")+'</button><span class="grow"></span>'+ib("dots","Opciones del grupo","crewopt",id)+'</div><h1 class="disp">'+e(g.name)+'</h1><div class="prog"><i style="width:'+Math.min(100,tot/goal*100)+'%"></i></div><p><b>'+tot+" de "+goal+'</b>'+lab+'.</p><div class="row wrap" style="margin-top:16px;gap:10px">'+btn("Invitar","invite",id,"s","share")+btn(ch?"Cambiar reto":"Proponer un reto","chal",id,"s")+'</div></div>';
-  h += '<div class="pad"><div class="seg" style="margin-top:18px">'+[["plan","Plan"],["tabla","Semana"],["muro","Actividad"]].map(function(t){ return '<button data-a="ctab" data-x="'+t[0]+'" aria-pressed="'+(T0.crew===t[0])+'">'+t[1]+'</button>'; }).join("")+'</div>';
-  if(T0.crew==="tabla"){
-    h += '<div style="margin-top:10px">'+b.map(function(m,i){ var L = ""; for(var j=0;j<Math.min(14,Math.max(m.g,m.n));j++) L += '<i class="'+(j<m.n?"on":"")+'"></i>';
-      return '<div class="mem"><span class="disp">'+(i+1)+'</span>'+av(m.n0,m.c)+'<div><p class="b clip">'+e(m.n0)+(m.id===S.profile.uid?' <span class="mute">(tú)</span>':"")+'</p><div class="lamps">'+L+'</div>'+(m.st?'<p class="mute sm">'+plural(m.st,"semana")+' de racha</p>':"")+'</div><span class="disp sc">'+m.n+'<small>/'+m.g+'</small></span></div>'; }).join("")+'</div><p class="mute sm" style="margin-top:12px">'+(g.plan.length?"Primero, quien lleva más parte del plan hecha esta semana.":"Primero, quien cumple su propio objetivo semanal.")+' En empate cuentan la racha y los minutos.</p>';
-    if(b.length===1) h += '<section class="box"><p class="b">De momento estás solo</p><p class="mute sm">Manda la invitación y el grupo empieza a moverse.</p></section>';
-  }else if(T0.crew==="muro") h += g.feed.length ? '<div style="margin-top:6px">'+g.feed.slice(0,40).map(function(f){ return evRow(g,f); }).join("")+'</div>' : '<p class="mute" style="margin-top:18px">Todavía no hay actividad.</p>';
-  else h += planTab(g);
+  var k = Object.keys(g.members), adm = isAdm(g), n = T0.feedN||6;
+  var h = '<div class="crew"><div class="top">'+(only?"":'<button class="ib back" data-a="back" aria-label="Volver">'+ic("back")+'</button>')+'<span class="grow"></span>'+ib("dots","Opciones del grupo","crewopt",id)+'</div><h1 class="disp">'+e(g.name)+'</h1><div class="row" style="margin-top:14px"><div class="row grow" style="gap:4px;flex-wrap:wrap" role="img" aria-label="'+e(k.map(function(q){ return g.members[q].n; }).join(", "))+'">'+k.slice(0,8).map(function(q){ return av(g.members[q].n,g.members[q].c); }).join("")+(k.length>8?'<b>+'+(k.length-8)+'</b>':"")+'</div>'+btn("Invitar","invite",id,"s","share")+'</div></div><div class="pad">';
+  if(adm) h += g.routines.map(function(r){ var m = g.members[r.by]; return '<div class="box" style="margin-top:16px"><p>'+(m?"<b>"+e(m.n)+"</b> sugiere":"Te sugieren")+' <b>'+e(r.name)+'</b> <span class="mute">('+meta(r)+')</span></p><div class="row" style="margin-top:12px">'+btn("Añadir","sugyes",id+"|"+r.id,"go s")+btn("No, gracias","sugno",id+"|"+r.id,"s")+'</div></div>'; }).join("");
+  if(!g.plan.length) h += '<section class="empty"><p class="disp">'+(adm?"Pon la primera rutina":"Aún no hay rutinas")+'</p>'+(adm?steps3()+btn("Elegir rutina","planadd",id,"go full big","plus"):'<p class="mute">Cuando '+e((g.members[g.owner]||{ n:"quien organiza" }).n)+' ponga una, la verás aquí y en tu portada.</p>')+'</section>';
+  else h += '<section><h2>Rutinas del grupo</h2><div style="display:grid;gap:14px">'+g.plan.map(function(p){ return groupCard(g, groupRoutine(p.id)); }).join("")+'</div></section>';
+  if(g.plan.length && adm && g.plan.length<12) h += '<div style="margin-top:14px">'+btn("Añadir otra rutina","planadd",id,"full","plus")+'</div>';
+  if(!adm) h += '<button class="link" data-a="crewadd2" data-x="'+id+'" style="margin-top:8px">'+ic("plus")+'Sugerir una rutina</button>';
+  if(g.feed.length) h += '<section><h2>Qué ha hecho cada uno</h2>'+g.feed.slice(0,n).map(function(f){ return evRow(g,f); }).join("")+(g.feed.length>n?btn("Ver más","feedm",null,"full"):"")+'</section>';
   return h+'</div>';
 };
 function inviteSheet(id, name){
   var url = baseUrl()+"?grupo="+id;
-  sheet('<h2>Invitar a '+e(name)+'</h2><p class="mute" style="margin-top:6px">Quien tenga este enlace o el código puede entrar y ver la actividad del grupo. Mándalo solo a quien quieras dentro.</p><p class="disp" style="font-size:52px;text-align:center;margin:20px 0 4px;letter-spacing:.06em">'+id+'</p><div class="acts"><button class="btn go big" data-a="fn" data-x="0">'+ic("share")+'Enviar invitación</button><button class="btn line" data-a="close">Cerrar</button></div>',
+  sheet('<h2>Invitar a '+e(name)+'</h2><p class="mute" style="margin-top:6px">Manda el enlace. Quien lo abra entra en el grupo, así que envíalo solo a tu gente.</p><p class="disp" style="font-size:52px;text-align:center;margin:20px 0 4px;letter-spacing:.06em">'+id+'</p><div class="acts"><button class="btn go big" data-a="fn" data-x="0">'+ic("share")+'Enviar invitación</button><button class="btn line" data-a="close">Cerrar</button></div>',
     function(){ share("Marcador", "Únete a mi grupo «"+name+"» en Marcador para entrenar. Código: "+id, url); });
-}
-function chalSheet(id){
-  sheet('<h2>Reto del grupo</h2><p class="mute" style="margin-top:6px">Una meta común: suman los entrenos de todos.</p><div style="display:grid;gap:14px;margin-top:16px"><label class="f">Se cuenta<select id="chm"><option value="n">Días de entreno</option><option value="min">Minutos</option></select></label><label class="f">Meta<input type="number" inputmode="numeric" id="chg" value="'+(Object.keys(crews[id].members).length*12)+'" min="1"></label><label class="f">Duración<select id="chd"><option value="7">1 semana</option><option value="14">2 semanas</option><option value="28" selected>4 semanas</option></select></label></div><div class="acts"><button class="btn go big" data-a="fn" data-x="0">Lanzar reto</button>'+(crews[id].chal?'<button class="btn line" data-a="fn" data-x="1">Quitar el reto actual</button>':"")+'</div>',
-    function(){
-      if(!cloudReady()) return; var m = val("chm"), g = Math.round(Core.num(val("chg"),1,99999,10)), n = +val("chd"), now = Date.now(), ev = Core.uid(), up = { chal:{ m:m, goal:g, from:Core.dayKey(now), to:Core.dayKey(Core.addDays(now,n-1)) } };
-      up["feed."+ev] = { u:S.profile.uid, ts:now, t:"chal", x:g+(m==="min"?" minutos":" días de entreno")+" en "+n+" días" };
-      crewRef(id).update(up).then(function(){ closeSheet(); toast("Reto en marcha."); }).catch(function(){ toast("No se ha podido guardar el reto."); });
-    }, function(){ crewRef(id).update({ chal:null }).then(function(){ closeSheet(); }).catch(function(){ toast("No se ha podido quitar."); }); });
 }
 function shareToCrew(id, r){
   if(!cloudReady()) return; var ev = Core.uid(), up = {};
   up["routines."+Core.uid()] = { name:r.name, notes:r.notes, rounds:r.rounds, steps:Core.clone(r.steps), by:S.profile.uid, ts:Date.now() };
   up["feed."+ev] = { u:S.profile.uid, ts:Date.now(), t:"rut", x:r.name };
-  crewRef(id).update(up).then(function(){ closeSheet(); toast("Propuesta enviada al grupo."); }).catch(function(){ toast("No se ha podido compartir."); });
+  crewRef(id).update(up).then(function(){ closeSheet(); toast("Sugerencia enviada."); }).catch(function(){ toast("No se ha podido compartir."); });
 }
 function shareSheet(id){
   var r = routine(id), fns = [function(){ encodeLink(r).then(function(u){ closeSheet(); share(r.name, "Prueba esta rutina en Marcador: "+r.name+" ("+meta(r)+")", u); }); }], h = '<h2>Compartir «'+e(r.name)+'»</h2><div class="acts"><button class="btn go big" data-a="fn" data-x="0">'+ic("share")+'Enviar por enlace</button>';
-  S.crews.forEach(function(c){ var g = crews[c.id]; if(!g||!g.members) return; h += '<button class="btn" data-a="fn" data-x="'+fns.length+'">'+ic("group")+(isAdm(g)?"Poner en el plan de ":"Proponer a ")+e(g.name)+'</button>'; fns.push(function(){ if(isAdm(g)){ closeSheet(); openDraft(c.id, r); } else shareToCrew(c.id, r); }); });
+  S.crews.forEach(function(c){ var g = crews[c.id]; if(!g||!g.members) return; h += '<button class="btn" data-a="fn" data-x="'+fns.length+'">'+ic("group")+(isAdm(g)?"Añadir a ":"Sugerir a ")+e(g.name)+'</button>'; fns.push(function(){ if(isAdm(g)){ addToGroup(c.id, r); } else shareToCrew(c.id, r); }); });
   h += '<button class="btn" data-a="fn" data-x="'+fns.length+'">'+(r.isPublic?"Dejar de publicarla":"Publicarla para todo el mundo")+'</button>';
   fns.push(function(){ if(!user) return needAccount("Para publicar rutinas hace falta una cuenta.", function(){ shareSheet(id); }); if(r.isPublic) return unpublish(r); needName(function(){ ask("¿Publicar «"+r.name+"»?", "La verá cualquiera que use Marcador, con el nombre «"+S.profile.name+"». Las notas no se publican. Puedes retirarla cuando quieras.", [["Publicar",function(){ publish(r); },"go"],["Cancelar",closeSheet,"line"]]); }); });
   sheet.apply(null, [h+'<button class="btn line" data-a="close">Cerrar</button></div>'].concat(fns));
@@ -1398,7 +1374,7 @@ VIEWS.yo = function(){
     var pr = (user.providerData||[]).map(function(p){ return p && p.providerId==="google.com" ? "Google" : p && p.providerId==="password" ? "correo y contraseña" : ""; }).filter(Boolean).join(" y ");
     h += '<p class="b" style="overflow-wrap:anywhere">'+e(user.email||user.displayName||"Cuenta activa")+'</p>'+(pr?'<p class="mute sm">Entras con '+pr+'</p>':"")+'<p class="mute sm" id="syncst">'+statusText()+'</p><p class="sm" style="margin-top:8px">Entra con esta cuenta en cualquier móvil u ordenador y tendrás lo mismo. Tu correo no se enseña a nadie.</p></div>'+
       '<div style="display:grid;gap:10px;margin-top:12px">'+btn("Cerrar sesión","signout",null,"full")+(lsGet("old_code")?btn("Borrar la copia del código antiguo","dropcode",null,"full"):"")+'</div></section>';
-  }else h += '<p class="mute sm" id="syncst">'+statusText()+'</p><p style="margin-top:6px">'+(syncCode?"Todavía usas el código "+e(syncCode)+". Con una cuenta no tendrás que recordarlo y nadie más podrá abrir tus datos.":"Con una cuenta tienes tus rutinas en todos tus dispositivos y puedes entrar en grupos.")+'</p>'+btn("Entrar o crear cuenta","go","cuenta","go full\" style=\"margin-top:14px")+'</div></section>';
+  }else h += '<p class="mute sm" id="syncst">'+statusText()+'</p><p style="margin-top:6px">'+(syncCode?"Todavía usas el código "+e(syncCode)+". Con una cuenta no tendrás que recordarlo y nadie más podrá abrir tus datos.":"Con una cuenta tienes tus rutinas en todos tus dispositivos y puedes entrenar en grupo.")+'</p>'+btn("Entrar o crear cuenta","go","cuenta","go full\" style=\"margin-top:14px")+'</div></section>';
   h += '<section><h2>Durante el entreno</h2>'+sw("sound","Sonidos")+sw("announce","Voz","Te dice en alto lo que viene")+sw("voice","Control por voz","Di «hecho», «hecho ocho», «siguiente», «pausa» o «sigue»")+sw("vibration","Vibración","No disponible en iPhone")+sw("ready","Cuenta atrás de 5 segundos","Antes del primer ejercicio")+'</section>';
   h += '<section><h2>Grupos</h2>'+sw("share","Compartir mis entrenos","Si lo quitas, tu grupo no ve lo que haces")+'</section>';
   h += '<section><h2>Aspecto</h2><div class="seg">'+[["auto","Automático"],["dark","Oscuro"],["light","Claro"]].map(function(t){ return '<button data-a="theme" data-x="'+t[0]+'" aria-pressed="'+(S.settings.theme===t[0])+'">'+t[1]+'</button>'; }).join("")+'</div></section>';
@@ -1421,10 +1397,9 @@ VIEWS.cuenta = function(){
     '<p class="mute sm" style="margin-top:20px">Tu correo solo sirve para entrar. Con Google, la app recibe tu nombre y tu dirección, nunca tus mensajes.</p><button class="link" data-a="code">Tengo un código de la versión anterior</button></div>';
 };
 /* ============ plan del grupo ============
-   Quien organiza elige las rutinas activas. Cada persona las ve también fuera del
-   grupo, con su etiqueta, y la empiece donde la empiece cuenta para el grupo. */
+   Un grupo tiene unas rutinas. Cada persona las hace cuando puede, desde el grupo o
+   desde su portada, y se ve el mejor tiempo de cada una. No hay nada más que aprender. */
 var draft = null, savingDraft = false;
-var HOW = { t:["Mejor tiempo","Gana el mejor tiempo"], r:["Más repeticiones","Gana quien más repeticiones haga"], m:["Quien más mejora","Gana quien más mejore su propio tiempo"], h:["Sin competir","Sin clasificación: basta con hacerla"] };
 function cacheCrew(id, raw){ var c = parse(lsGet("crewc"))||{}; c[id] = raw; Object.keys(c).forEach(function(k){ if(!S.crews.some(function(x){ return x.id===k; })) delete c[k]; }); lsSet("crewc", JSON.stringify(c)); }
 (function(){ var c = parse(lsGet("crewc"))||{}; S.crews.forEach(function(x){ if(c[x.id]) try{ crews[x.id] = cleanCrew(x.id, c[x.id]); }catch(q){} }); })();
 function isAdm(g){ return !!g && (g.owner===S.profile.uid || !!g.admins[S.profile.uid]); }
@@ -1444,120 +1419,93 @@ function setLevel(id, sid, set){
 function adapted(r){ return r.steps.some(function(s,i){ var b = r.base[i]; return s.reps!==b.reps || s.seconds!==b.seconds || s.kg!==b.kg; }); }
 function resOf(g, uid){ return uid===S.profile.uid ? Core.results(S.sessions, g.id, Date.now()) : g.res[uid]||{}; }
 function myWeek(r){ return Core.weekDone(Core.results(S.sessions, r.crew, Date.now())[r.rid], Core.weekStart(Date.now())); }
-function tag(g){ return '<span class="gtag">'+ic("group")+'Plan de '+e(g.name)+'</span>'; }
+function tag(g){ return '<span class="gtag">'+ic("group")+e(g.name)+'</span>'; }
 function rowG(r, bare){
-  var w = myWeek(r), g = crews[r.crew];
-  return '<div class="li"><button class="grow" data-a="go2" data-x="rutina|'+r.id+'"><div class="t">'+e(r.name)+'</div><div class="s">'+meta(r)+" · "+(w>=r.wk?'<b style="color:var(--acct)">hecha esta semana</b>':"esta semana "+w+" de "+r.wk)+'</div>'+(bare?"":tag(g))+'</button><button class="play g" data-a="start" data-x="'+r.id+'" aria-label="Empezar '+e(r.name)+', del plan de '+e(g.name)+'">'+ic("play")+'</button></div>';
+  var g = crews[r.crew];
+  return '<div class="li"><button class="grow" data-a="go2" data-x="rutina|'+r.id+'"><div class="t">'+e(r.name)+'</div><div class="s">'+meta(r)+(myWeek(r)?' · <b>hecha esta semana</b>':"")+'</div>'+(bare?"":tag(g))+'</button><button class="play g" data-a="start" data-x="'+r.id+'" aria-label="Empezar '+e(r.name)+', de '+e(g.name)+'">'+ic("play")+'</button></div>';
 }
 function groupBlocks(){
   return S.crews.map(function(c){ var g = crews[c.id]; if(!g || !g.plan || !g.plan.length) return "";
-    return '<section class="gbox"><button class="sech" data-a="go2" data-x="grupo|'+c.id+'" style="width:100%"><h2>'+ic("group")+' Plan de '+e(g.name)+'</h2>'+ic("next")+'</button>'+g.plan.map(function(p){ return rowG(groupRoutine(p.id), true); }).join("")+'</section>'; }).join("");
+    return '<section class="gbox"><button class="sech" data-a="go2" data-x="grupo|'+c.id+'" style="width:100%"><h2>'+ic("group")+e(g.name)+'</h2>'+ic("next")+'</button>'+g.plan.map(function(p){ return rowG(groupRoutine(p.id), true); }).join("")+'</section>'; }).join("");
 }
-function boardPlan(g){
-  var ws = Core.weekStart(Date.now()), a = Core.dayKey(ws), z = Core.dayKey(Core.addDays(ws,6)), tot = g.plan.reduce(function(s,p){ return s+p.wk; },0);
-  return Object.keys(g.members).map(function(k){ var m = g.members[k], x = resOf(g,k), n = g.plan.reduce(function(s,p){ return s+Math.min(p.wk,Core.weekDone(x[p.rid],ws)); },0); return { id:k, n0:m.n, c:m.c, g:tot, st:m.st, n:n, min:Core.memberSum(m,a,z).m }; })
-    .sort(function(p,q){ return q.n-p.n || q.st-p.st || q.min-p.min || (p.n0<q.n0?-1:1); });
+function times(g, r){ return Core.rank(Object.keys(g.members).map(function(k){ return { id:k, name:g.members[k].n, c:g.members[k].c, x:resOf(g,k)[r.rid] }; }), r.v); }
+function timeRow(q, i, extra){
+  var me_ = q.id===S.profile.uid;
+  return '<div class="tr'+(me_?" yo":"")+(q.x?"":" no")+'"><span class="disp">'+(q.ok?i+1:"")+'</span>'+av(q.name,q.c,"sm2")+'<div class="grow"><p class="b clip">'+(me_?"Tú":e(q.name))+'</p>'+(extra||"")+'</div><b class="num">'+(q.ok?mmss(q.x.b.s):q.x?"a medias":"sin hacer")+'</b></div>';
 }
-function planTab(g){
-  var ws = Core.weekStart(Date.now()), adm = isAdm(g), h = "";
-  if(!g.plan.length) h += '<section class="empty"><p class="disp">Aún no hay plan</p><p class="mute">'+(adm?"Elige las rutinas que hará el grupo. Todos las verán en su portada y podrán comparar resultados.":"Cuando "+e((g.members[g.owner]||{ n:"quien organiza" }).n)+" ponga rutinas, saldrán aquí y en tu portada.")+'</p>'+(adm?btn("Poner la primera rutina","planadd",g.id,"go full","plus"):"")+'</section>';
-  else{
-    h += '<div style="margin-top:14px;display:grid;gap:12px">'+g.plan.map(function(p){
-      var r = groupRoutine(p.id), w = myWeek(r), who = Object.keys(g.members).map(function(k){ return { m:g.members[k], d:Core.weekDone(resOf(g,k)[p.rid],ws) }; }).sort(function(a,b){ return b.d-a.d; });
-      return '<div class="box"><div class="row"><button class="grow" data-a="go2" data-x="rutina|'+r.id+'"><p class="b" style="font-size:18px;line-height:1.3">'+e(r.name)+'</p><p class="mute sm">'+meta(r)+" · "+(r.wk===1?"1 vez":r.wk+" veces")+' por semana</p></button><button class="play" data-a="start" data-x="'+r.id+'" aria-label="Empezar '+e(r.name)+'">'+ic("play")+'</button></div>'+
-        '<button class="who" data-a="go2" data-x="rutina|'+r.id+'" aria-label="Ver resultados de '+e(r.name)+'">'+who.slice(0,7).map(function(q){ return '<span class="wv'+(q.d>=p.wk?" ok":"")+'">'+av(q.m.n,q.m.c,"sm2")+(q.d?'<i>'+(q.d>=p.wk?ic("check"):q.d)+'</i>':"")+'</span>'; }).join("")+'<span class="grow"></span><span class="link">Resultados'+ic("next")+'</span></button>'+(w<p.wk?"":'<p class="sm b" style="color:var(--acct);margin-top:6px">Tu parte de esta semana está hecha</p>')+'</div>'; }).join("")+'</div>';
-    if(adm && g.plan.length<12) h += '<div style="margin-top:12px">'+btn("Añadir rutina al plan","planadd",g.id,"full","plus")+'</div>';
-  }
-  h += '<section><h2>Propuestas</h2>'+(g.routines.length ? g.routines.map(function(r){ var m = g.members[r.by]; return '<button class="li" data-a="prop" data-x="'+g.id+"|"+e(r.id)+'"><div class="grow"><div class="t">'+e(r.name)+'</div><div class="s">'+meta(r)+(m?" · de "+e(m.n):"")+'</div></div>'+ic("next")+'</button>'; }).join("") : '<p class="mute">'+(adm?"Aquí llegan las rutinas que proponga el resto.":"¿Echas algo en falta? Propón una rutina para el plan.")+'</p>')+(adm?"":'<div style="margin-top:12px">'+btn("Proponer una rutina","crewadd2",g.id,"full","plus")+'</div>')+'</section>';
-  return h;
+// Tarjeta con los tiempos a la vista: no hay que entrar en ningún sitio para comparar
+function groupCard(g, r){
+  var L = times(g,r), top = L.slice(0,4), me_ = L.findIndex(function(q){ return q.id===S.profile.uid; });
+  if(me_>3) top = L.slice(0,3).concat(L[me_]);
+  return '<div class="box gc"><button class="row" style="width:100%" data-a="go2" data-x="rutina|'+r.id+'"><span class="grow"><span class="b" style="display:block;font-size:20px;line-height:1.25;overflow-wrap:anywhere">'+e(r.name)+'</span><span class="mute sm">'+meta(r)+'</span></span>'+ic("next")+'</button><div style="margin:10px 0 14px">'+top.map(function(q){ return timeRow(q, L.indexOf(q)); }).join("")+(L.length>top.length?'<p class="mute sm" style="padding-top:8px">y '+plural(L.length-top.length,"persona")+' más</p>':"")+'</div>'+btn(myWeek(r)?"Repetir":"Hacerla","start",r.id,"go full","play")+'</div>';
 }
-
-/* ---------- una rutina del grupo: resultados de todos ---------- */
 function groupView(r){
-  var g = crews[r.crew], adm = isAdm(g), ws = Core.weekStart(Date.now()), me_ = S.profile.uid, w = myWeek(r);
-  var rows = Core.rank(Object.keys(g.members).map(function(k){ return { id:k, name:g.members[k].n, c:g.members[k].c, x:resOf(g,k)[r.rid] }; }), r.v, r.how, ws), pos = 0;
-  var h = topB(ib("share","Enviar la rutina por enlace","glink",r.id)+(adm?ib("edit","Editar para todo el grupo","planedit",r.id):"")+ib("dots","Más opciones","gmore",r.id))+'<div class="pad">'+tag(g)+'<h1 class="disp" style="font-size:clamp(42px,13vw,64px);overflow-wrap:anywhere;margin-top:8px">'+e(r.name)+'</h1><p class="mute">'+meta(r)+(r.rounds>1?" · "+r.rounds+" vueltas":"")+" · esta semana "+w+" de "+r.wk+'</p>'+(r.notes?'<p style="margin-top:10px;white-space:pre-line">'+e(r.notes)+'</p>':"")+'<div style="margin:18px 0 8px">'+btn("Empezar","start",r.id,"go big full","play")+'</div>';
-  h += '<section><h2>'+(r.how==="h"?"Quién la ha hecho":HOW[r.how][0])+'</h2>'+rows.map(function(q){
-    var x = q.x, big = "–", sub = "Todavía no la ha hecho"; if(q.id===me_) sub = "Todavía no la has hecho";
-    if(x){
-      var dn = Core.weekDone(x,ws), last = "Última: "+mmss(x.l.s)+", "+(x.l.r?x.l.r+" reps, ":"")+x.l.p+" % · "+ago(x.l.ts);
-      if(r.how==="t") big = x.b ? mmss(x.b.s) : x.l.p+" %"; else if(r.how==="r") big = x.br; else if(r.how==="m") big = x.b ? (Core.better(x)?"−"+Core.better(x)+" %":"0 %") : x.l.p+" %"; else big = dn+"/"+r.wk;
-      sub = last+(r.how!=="m" && Core.better(x) ? " · mejora un "+Core.better(x)+" %" : "");
-      if(!q.ok) sub = "Incompleta: aún no cuenta · "+last;
-    }
-    if(q.ok && r.how!=="h") pos++;
-    var ch = x && x.b && x.sp.length && (r.how==="t"||r.how==="m");
-    return '<div class="mem res'+(q.id===me_?" yo":"")+'"><span class="disp">'+(q.ok && r.how!=="h"?pos:"")+'</span>'+av(q.name,q.c)+'<div><p class="b clip">'+e(q.name)+(q.id===me_?' <span class="mute">(tú)</span>':"")+'</p><p class="mute sm">'+sub+'</p>'+(ch?'<button class="link" data-a="retar" data-x="'+r.id+"|"+q.id+'">'+(q.id===me_?"Superar mi marca":"Competir contra "+e(q.name))+'</button>':"")+'</div><span class="disp sc" style="font-size:28px">'+big+'</span></div>'; }).join("")+
-    '<p class="mute sm" style="margin-top:12px">'+(r.how==="t"||r.how==="m"?"El tiempo cuenta si completas al menos el "+Core.FULL+" % de lo previsto por el grupo, y no se para al pausar. ":"")+(r.how==="m"?"La mejora se mide contra tu primera vez. ":"")+(r.v>1?"Se comparan solo las sesiones hechas desde el último cambio de la rutina.":"")+'</p></section>';
-  h += '<section><div class="sech"><h2>Ejercicios</h2><button class="link" data-a="lvl" data-x="'+r.id+'">'+(adapted(r)?"Cambiar mi nivel":"Ajustar a mi nivel")+'</button></div>'+(adapted(r)?'<p class="mute sm">Ves tus valores. Lo que marca el grupo sale al lado.</p>':"")+r.steps.map(function(s,i){ var b = r.base[i], d = s.reps!==b.reps||s.seconds!==b.seconds||s.kg!==b.kg, l = Core.libOf(s.name); return '<div class="li"><div class="grow"><div class="t">'+e(s.name)+'</div><div class="s">'+stepLine(s)+(d?' <b>(grupo: '+(b.type==="time"?b.seconds+" s":b.reps||"máx.")+(b.kg?", "+Core.kg(b.kg)+" kg":"")+')</b>':"")+'</div>'+(l?'<div class="s">'+e(l.cue)+'</div>':"")+'</div></div>'; }).join("")+'</section>';
-  var hs = S.sessions.filter(function(s){ return s.g===r.crew+":"+r.rid; }); if(hs.length) h += '<section><h2>Tus últimas veces</h2>'+hs.slice(0,5).map(rowS).join("")+'</section>';
+  var g = crews[r.crew], L = times(g,r);
+  var h = topB((isAdm(g)?ib("edit","Editar para todos","planedit",r.id):"")+ib("dots","Más opciones","gmore",r.id))+'<div class="pad">'+tag(g)+'<h1 class="disp" style="font-size:clamp(42px,13vw,64px);overflow-wrap:anywhere;margin-top:8px">'+e(r.name)+'</h1><p class="mute">'+meta(r)+(r.rounds>1?" · "+r.rounds+" vueltas":"")+'</p>'+(r.notes?'<p style="margin-top:10px;white-space:pre-line">'+e(r.notes)+'</p>':"")+'<div style="margin:18px 0 8px">'+btn("Hacerla","start",r.id,"go big full","play")+'</div>';
+  h += '<section><h2>Mejor tiempo de cada uno</h2>'+L.map(function(q,i){ return timeRow(q, i, q.x?'<p class="mute sm">'+ago(q.ok?q.x.b.ts:q.x.l.ts)+(q.ok && q.id!==S.profile.uid && q.x.sp.length?' · <button class="link" style="min-height:32px" data-a="retar" data-x="'+r.id+"|"+q.id+'" aria-label="Retar a '+e(q.name)+'">Retar</button>':"")+'</p>':""); }).join("")+'</section>';
+  h += '<section><h2>Ejercicios</h2>'+(adapted(r)?'<p class="mute sm">Con tus repeticiones, no las del grupo.</p>':"")+stepsList(r)+'</section>';
   return h+'</div>';
 }
 function levelSheet(id){
   var r = groupRoutine(id);
-  sheet('<h2>A tu nivel</h2><p class="mute" style="margin-top:6px">Cambia solo lo tuyo; las series y los descansos son los del grupo. Tu tiempo cuenta en la clasificación si llegas al '+Core.FULL+' % de lo que marca el grupo.</p><div style="display:grid;gap:18px;margin-top:18px">'+r.steps.map(function(s,i){ var b = r.base[i], l = Core.libOf(s.name);
-    return '<div><p class="b" style="margin-bottom:8px">'+e(Core.short(s.name))+' <span class="mute sm">grupo: '+(b.type==="time"?b.seconds+" s":b.reps||"máx.")+'</span></p>'+(s.type==="time"?stepper("L"+i,"seconds","Segundos",s.seconds,5):stepper("L"+i,"reps","Repeticiones",s.reps||null,1,"máx."))+(b.kg!=null||s.kg!=null||(l&&l.kg)?'<div style="margin-top:8px">'+stepper("L"+i,"kg","Peso (kg)",s.kg,2.5,"sin")+'</div>':"")+'</div>'; }).join("")+'</div><div class="acts"><button class="btn go big" data-a="fn" data-x="0">Guardar mi nivel</button>'+(adapted(r)?'<button class="btn line" data-a="fn" data-x="1">Volver a lo que marca el grupo</button>':"")+'</div>',
+  sheet('<h2>Más fácil o más difícil</h2><p class="mute" style="margin-top:6px">Solo cambia para ti. Si haces bastante menos que el grupo, saldrás «a medias» en vez de con tiempo.</p><div style="display:grid;gap:18px;margin-top:18px">'+r.steps.map(function(s,i){ var b = r.base[i], l = Core.libOf(s.name);
+    return '<div><p class="b" style="margin-bottom:8px">'+e(Core.short(s.name))+' <span class="mute sm">grupo: '+(b.type==="time"?b.seconds+" s":b.reps||"máx.")+'</span></p>'+(s.type==="time"?stepper("L"+i,"seconds","Segundos",s.seconds,5):stepper("L"+i,"reps","Repeticiones",s.reps||null,1,"máx."))+(b.kg!=null||s.kg!=null||(l&&l.kg)?'<div style="margin-top:8px">'+stepper("L"+i,"kg","Peso (kg)",s.kg,2.5,"sin")+'</div>':"")+'</div>'; }).join("")+'</div><div class="acts"><button class="btn go big" data-a="fn" data-x="0">Guardar</button>'+(adapted(r)?'<button class="btn line" data-a="fn" data-x="1">Dejarlo como el grupo</button>':"")+'</div>',
     function(){ r.steps.forEach(function(s,i){ var f = s.type==="time"?"seconds":"reps", o = {}, k = document.getElementById("i-L"+i+"-kg"); o[f] = Math.round(Core.num(val("i-L"+i+"-"+f)||0, f==="seconds"?1:0, 7200, s[f])); if(k) o.kg = k.value===""||+k.value===0 ? null : Core.num(k.value,0,999,null); setLevel(id,s.id,o); }); closeSheet(); render(); toast("Guardado. Solo cambia para ti."); },
     function(){ var l = level(id); l.st = {}; touch(l); closeSheet(); render(); });
 }
 
 /* ---------- organizar el plan ---------- */
-function openDraft(crew, src, rid, prop){
-  var g = crews[crew], p = rid && g.plan.find(function(q){ return q.rid===rid; }), r = Core.cleanRoutine(Core.clone(src)); r.id = "draft"; r.notes = r.notes||"";
-  if(!rid) r.steps.forEach(function(s){ s.id = Core.uid(); });
-  draft = { crew:crew, rid:rid||null, prop:prop||null, r:r, wk:p?p.wk:1, how:p?p.how:"t", was:p?p.v:0, base:p?Core.stable([p.rounds,p.steps]):"", ord:p?p.ord:Date.now(), first:Core.stable([r.name,r.notes,r.rounds,r.steps]) };
+// Añadir es inmediato: se elige una rutina y ya está en el grupo. Luego se puede editar.
+function addToGroup(crew, src, prop){
+  if(!cloudReady()) return; var g = crews[crew]; if(g.plan.length>=12) return toast("El grupo ya tiene 12 rutinas. Quita alguna antes."); var r = Core.cleanRoutine(Core.clone(src)), up = {}, now = Date.now(); r.steps.forEach(function(s){ s.id = Core.uid(); });
+  up["plan."+Core.uid()] = { name:r.name, notes:r.notes, rounds:r.rounds, steps:Core.clone(r.steps), v:1, ord:now, ts:now, by:S.profile.uid };
+  up["feed."+Core.uid()] = { u:S.profile.uid, ts:now, t:"plan", x:r.name }; if(prop) up["routines."+prop] = firebase.firestore.FieldValue.delete();
+  crewRef(crew).update(up).then(function(){ closeSheet(); if(V.n!=="grupo" && V.n!=="grupos") go("grupo",crew); toast("Añadida. Todos la ven ya en su portada."); }).catch(function(){ toast("No se ha podido añadir. Inténtalo de nuevo."); });
+}
+function dropSug(x){ x = x.split("|"); if(!cloudReady()) return; var up = {}; up["routines."+x[1]] = firebase.firestore.FieldValue.delete(); crewRef(x[0]).update(up).catch(function(){ toast("No se ha podido quitar."); }); }
+function openDraft(crew, src, rid){
+  var p = rid && crews[crew].plan.find(function(q){ return q.rid===rid; }), r = Core.cleanRoutine(Core.clone(src)); r.id = "draft";
+  draft = { crew:crew, rid:rid||null, r:r, was:p?p.v:0, base:p?Core.stable([p.rounds,p.steps]):"", ord:p?p.ord:Date.now(), first:Core.stable([r.name,r.notes,r.rounds,r.steps]) };
   go("editar","draft");
 }
-function draftBox(){
-  var g = crews[draft.crew];
-  return '<div style="margin-top:16px">'+tag(g)+'</div><section class="box" style="margin-top:12px;display:grid;gap:14px">'+stepper("G","wk","Veces por semana",draft.wk,1)+'<label class="f">Clasificación<select id="dhow">'+Object.keys(HOW).map(function(k){ return '<option value="'+k+'"'+(draft.how===k?" selected":"")+'>'+HOW[k][1]+'</option>'; }).join("")+'</select></label>'+(draft.was?'<p class="mute sm">Si cambias ejercicios, series, descansos o vueltas, la clasificación empieza de cero para que sea justa. El nombre y las notas no afectan.</p>':"")+'</section>';
-}
+function draftBox(){ return '<p class="sm" style="margin-top:14px">'+tag(crews[draft.crew])+'</p>'+(draft.was?'<p class="mute sm" style="margin-top:8px">El cambio es para todos. Si tocas los ejercicios, los tiempos empiezan de cero.</p>':""); }
 function leaveDraft(n, a){
   if(!draft || savingDraft || V.n!=="editar" || V.a!=="draft" || (n==="editar"&&a==="draft")) return;
   var d = draft; if(Core.stable([d.r.name,d.r.notes,d.r.rounds,d.r.steps])===d.first) return;
-  toast("No se ha guardado en el plan.", function(){ draft = d; go("editar","draft"); }, "Volver");
+  toast("No se han guardado los cambios.", function(){ draft = d; go("editar","draft"); }, "Volver");
 }
 function saveDraft(){
   var d = draft, r = d.r; if(!r.steps.length) return toast("Añade algún ejercicio."); if(!cloudReady()) return;
-  var ch = Core.stable([r.rounds,r.steps])!==d.base, v = d.was ? d.was+(ch?1:0) : 1, rid = d.rid||Core.uid(), up = {}, now = Date.now();
-  up["plan."+rid] = { name:r.name, notes:r.notes, rounds:r.rounds, steps:Core.clone(r.steps), wk:d.wk, how:d.how, v:v, ord:d.ord, ts:now, by:S.profile.uid };
+  var ch = Core.stable([r.rounds,r.steps])!==d.base, rid = d.rid||Core.uid(), up = {}, now = Date.now();
+  up["plan."+rid] = { name:r.name, notes:r.notes, rounds:r.rounds, steps:Core.clone(r.steps), v:d.was ? d.was+(ch?1:0) : 1, ord:d.ord, ts:now, by:S.profile.uid };
   if(!d.rid || ch) up["feed."+Core.uid()] = { u:S.profile.uid, ts:now, t:d.rid?"upd":"plan", x:r.name };
-  if(d.prop) up["routines."+d.prop] = firebase.firestore.FieldValue.delete();
-  crewRef(d.crew).update(up).then(function(){ savingDraft = true; draft = null; T0.crew = "plan"; go("grupo",d.crew,true); savingDraft = false; toast(d.rid?"Plan actualizado para todos.":"Ya está en el plan. Todos lo verán en su portada."); }).catch(function(){ toast("No se ha podido guardar. Inténtalo de nuevo."); });
+  crewRef(d.crew).update(up).then(function(){ savingDraft = true; draft = null; go("grupo",d.crew,true); savingDraft = false; toast(d.rid?"Cambiada para todos.":"Añadida. Todos la ven ya en su portada."); }).catch(function(){ toast("No se ha podido guardar. Inténtalo de nuevo."); });
 }
 function planAddSheet(id){
-  var fns = [], h = '<h2>Añadir al plan</h2><div class="acts"><button class="btn go" data-a="fn" data-x="0">'+ic("plus")+'Crear una nueva</button></div>'; fns.push(function(){ closeSheet(); openDraft(id,{ name:"Rutina del grupo", steps:[] }); pickSheet(); });
-  function list(t, L){ if(!L.length) return; h += '<p class="b" style="margin-top:20px">'+t+'</p>'; L.forEach(function(r){ h += '<button class="li" data-a="fn" data-x="'+fns.length+'"><div class="grow"><div class="t">'+e(r.name)+'</div><div class="s">'+meta(r)+'</div></div>'+ic("next")+'</button>'; fns.push(function(){ closeSheet(); openDraft(id,r); }); }); }
+  var fns = [], h = '<h2>¿Qué rutina ponéis?</h2><div class="acts"><button class="btn go" data-a="fn" data-x="0">'+ic("plus")+'Crear una nueva</button></div>'; fns.push(function(){ closeSheet(); openDraft(id,{ name:"Rutina del grupo", steps:[] }); pickSheet(); });
+  function list(t, L){ if(!L.length) return; h += '<p class="b" style="margin-top:20px">'+t+'</p>'; L.forEach(function(r){ h += '<button class="li" data-a="fn" data-x="'+fns.length+'"><div class="grow"><div class="t">'+e(r.name)+'</div><div class="s">'+meta(r)+'</div></div>'+ic("next")+'</button>'; fns.push(function(){ addToGroup(id,r); }); }); }
   list("Mis rutinas", S.routines.filter(function(r){ return r.steps.length; })); list("Ya preparadas", Core.TPL.map(function(t){ return t.r; }));
   sheet.apply(null,[h].concat(fns));
 }
-function propSheet(id, pid){
-  var g = crews[id], r = g.routines.find(function(q){ return q.id===pid; }); if(!r) return; var mine = r.by===S.profile.uid, a = [], h = '<h2>'+e(r.name)+'</h2><p class="mute">'+meta(r)+(g.members[r.by]?" · de "+e(g.members[r.by].n):"")+'</p>'+(r.notes?'<p style="margin-top:10px">'+e(r.notes)+'</p>':"")+'<div style="margin-top:8px">'+stepsList(r)+'</div><div class="acts">';
-  function add(t,f,c){ h += '<button class="btn '+c+'" data-a="fn" data-x="'+a.length+'">'+t+'</button>'; a.push(f); }
-  if(isAdm(g)) add("Poner en el plan",function(){ closeSheet(); openDraft(id,r,null,pid); },"go big");
-  add("Añadir a mis rutinas",function(){ addCopy(r); closeSheet(); toast("Añadida a tus rutinas."); },isAdm(g)?"":"go big");
-  if(isAdm(g)||mine) add(mine?"Retirar la propuesta":"Descartar",function(){ var up = {}; up["routines."+pid] = firebase.firestore.FieldValue.delete(); crewRef(id).update(up).then(function(){ closeSheet(); }).catch(function(){ toast("No se ha podido quitar."); }); },"line");
-  sheet.apply(null,[h+'<button class="btn line" data-a="close">Cerrar</button></div>'].concat(a));
-}
 function groupMore(id){
-  var r = groupRoutine(id), g = crews[r.crew], a = [["Copiar a mis rutinas",function(){ closeSheet(); addCopy(r); toast("Copiada. La copia es solo tuya y no cuenta para el grupo."); }]];
-  if(isAdm(g)) a.push(["Quitar del plan",function(){ ask("¿Quitar «"+r.name+"» del plan?","Deja de salir a todo el grupo y se pierde su clasificación. Lo que cada uno entrenó sigue en su historial.",[["Quitar del plan",function(){
-    if(!cloudReady()) return; var up = {}; up["plan."+r.rid] = firebase.firestore.FieldValue.delete(); crewRef(r.crew).update(up).then(function(){ closeSheet(); go("grupo",r.crew,true); toast("Quitada del plan."); }).catch(function(){ toast("No se ha podido quitar."); }); },"bad"],["Cancelar",closeSheet,"line"]]); },"bad"]);
-  ask(r.name, "Del plan de "+g.name, a.concat([["Cerrar",closeSheet,"line"]]));
+  var r = groupRoutine(id), g = crews[r.crew], a = [["Hacerla más fácil o más difícil",function(){ levelSheet(id); }],["Enviar por enlace",function(){ closeSheet(); A.glink(id); }],["Copiar a mis rutinas",function(){ closeSheet(); addCopy(r); toast("Copiada. La copia es solo tuya y no cuenta para el grupo."); }]];
+  if(isAdm(g)) a.push(["Quitar del grupo",function(){ ask("¿Quitar «"+r.name+"» del grupo?","Deja de salir a todos y se pierden sus tiempos. Lo que cada uno entrenó sigue en su historial.",[["Quitar del grupo",function(){
+    if(!cloudReady()) return; var up = {}; up["plan."+r.rid] = firebase.firestore.FieldValue.delete(); crewRef(r.crew).update(up).then(function(){ closeSheet(); go("grupo",r.crew,true); toast("Quitada del grupo."); }).catch(function(){ toast("No se ha podido quitar."); }); },"bad"],["Cancelar",closeSheet,"line"]]); },"bad"]);
+  ask(r.name, "De "+g.name, a.concat([["Cerrar",closeSheet,"line"]]));
 }
 function crewOptions(id){
-  var g = crews[id], u = S.profile.uid, a = [["Código de invitación",function(){ inviteSheet(id,g.name); }]];
+  var g = crews[id], u = S.profile.uid, a = [];
   if(isAdm(g) && Object.keys(g.members).length>1) a.push(["Personas del grupo",function(){ crewPeople(id); }]);
-  ask(g.name, plural(Object.keys(g.members).length,"persona")+" · organiza "+(g.owner===u?"tú":(g.members[g.owner]||{ n:"alguien" }).n)+(Object.keys(g.admins).length?" con ayuda":""), a.concat([["Salir del grupo",function(){
+  ask(g.name, plural(Object.keys(g.members).length,"persona")+" · organiza "+(g.owner===u?"tú":(g.members[g.owner]||{ n:"alguien" }).n)+(Object.keys(g.admins).length?" con ayuda":""), a.concat([["Crear o unirme a otro grupo",function(){ A.crewadd(); }],["Salir del grupo",function(){
     var n = Object.keys(g.members).length; ask("¿Salir de "+g.name+"?", g.owner===u && n>1 ? "Otra persona del grupo pasará a organizarlo. Tus resultados se quitan." : n===1 ? "Eres la única persona: nadie más podrá usarlo salvo que entre con el código." : "Tus resultados se quitan del grupo. Tu historial se queda contigo.", [["Salir",function(){ closeSheet(); leaveCrew(id); },"bad"],["Cancelar",closeSheet,"line"]]);
   },"bad"],["Cerrar",closeSheet,"line"]]));
 }
 function crewPeople(id){
-  var g = crews[id], fns = [], h = '<h2>Personas del grupo</h2><p class="mute" style="margin-top:6px">Quien ayuda a organizar puede cambiar el plan.</p>';
+  var g = crews[id], fns = [], h = '<h2>Personas del grupo</h2><p class="mute" style="margin-top:6px">Quien ayuda puede añadir y cambiar rutinas.</p>';
   Object.keys(g.members).forEach(function(k){ var m = g.members[k], own = k===g.owner, ad = !!g.admins[k]; h += '<div class="li wrap">'+av(m.n,m.c)+'<div class="grow"><p class="t">'+e(m.n)+'</p><p class="s">'+(own?"Organiza el grupo":ad?"Ayuda a organizar":"Participa")+'</p></div>'; if(!own && k!==S.profile.uid){
     function run(up, t){ return function(){ if(cloudReady()) crewRef(id).update(up).then(function(){ closeSheet(); toast(t); }).catch(function(){ toast("No se ha podido cambiar."); }); }; }
     var del = firebase.firestore.FieldValue.delete(), u1 = {}, u2 = {}; u1["admins."+k] = ad?del:1; ["members.","res.","admins."].forEach(function(f){ u2[f+k] = del; });
-    h += '<button class="btn s" data-a="fn" data-x="'+fns.length+'">'+(ad?"Quitar ayuda":"Que ayude")+'</button>'; fns.push(run(u1, ad?m.n+" ya no organiza.":m.n+" ya puede cambiar el plan.")); h += '<button class="btn s bad" data-a="fn" data-x="'+fns.length+'">Sacar</button>'; fns.push(run(u2, m.n+" ya no está en el grupo.")); }
+    h += '<button class="btn s" data-a="fn" data-x="'+fns.length+'">'+(ad?"Quitar ayuda":"Que ayude")+'</button>'; fns.push(run(u1, ad?m.n+" ya no organiza.":m.n+" ya puede cambiar las rutinas.")); h += '<button class="btn s bad" data-a="fn" data-x="'+fns.length+'">Sacar</button>'; fns.push(run(u2, m.n+" ya no está en el grupo.")); }
     h += '</div>'; });
   sheet.apply(null,[h+'<div class="acts"><button class="btn line" data-a="close">Cerrar</button></div>'].concat(fns));
 }
@@ -1573,13 +1521,9 @@ function rivalLine(){
   var d = a-b; return '<p class="rv">'+(d===0?"Igualado con ":Math.abs(d)+" s "+(d<0?"por delante de ":"por detrás de "))+e(P.rv.n)+'</p>';
 }
 function placeLine(s){
-  if(!s.g) return ""; var a = s.g.split(":"), r = groupRoutine("g:"+s.g); if(!r) return ""; var g = crews[r.crew];
-  if(s.gp<Core.HALF) return "Has hecho el "+s.gp+" % de lo previsto: para que cuente en el plan hace falta al menos la mitad.";
-  if(s.gp<Core.FULL && (r.how==="t"||r.how==="m")) return "Has hecho el "+s.gp+" % de lo previsto. El tiempo cuenta desde el "+Core.FULL+" %.";
-  if(r.how==="h") return "Cuenta para el plan de "+g.name+".";
-  var L = Core.rank(Object.keys(g.members).map(function(k){ return { id:k, name:g.members[k].n, x:resOf(g,k)[r.rid] }; }), r.v, r.how, Core.weekStart(Date.now())).filter(function(q){ return q.ok; }), i = L.findIndex(function(q){ return q.id===S.profile.uid; });
-  if(i<0) return ""; if(L.length===1) return "Eres la primera marca de "+g.name+" en esta rutina.";
-  return "Vas en el puesto "+(i+1)+" de "+L.length+" en "+g.name+".";
+  if(!s.g) return ""; var r = groupRoutine("g:"+s.g); if(!r) return ""; var g = crews[r.crew], L = times(g,r).filter(function(q){ return q.ok; }), i = L.findIndex(function(q){ return q.id===S.profile.uid; });
+  if(s.gp<Core.FULL) return "En "+g.name+" sale «a medias»: te ha faltado parte de la rutina.";
+  if(i<0) return ""; return L.length===1 ? "Primer tiempo en "+g.name+": "+mmss(s.gt)+"." : "Vas "+(i+1)+".º de "+L.length+" en "+g.name+".";
 }
 /* ============ entreno en marcha ============ */
 var P = null, actx = null, wake = null, tickT = null, rec = null, talking = false, installEvt = null;
@@ -1589,9 +1533,12 @@ function beep(f, ms, v, at){
   try{ var t = actx.currentTime+(at||0), o = actx.createOscillator(), g = actx.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v||.35,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+ms/1000); o.connect(g).connect(actx.destination); o.start(t); o.stop(t+ms/1000+.05); }catch(x){}
 }
 function buzz(p){ if(S.settings.vibration) try{ navigator.vibrate && navigator.vibrate(p); }catch(x){} }
+// La app nunca dice en alto una palabra que sea una orden, y además descarta lo que
+// el micrófono le devuelva de su propia voz: si no, se saltaba los descansos ella sola.
+var said = { w:[], t:0 };
 function say(t){
   if(!S.settings.announce || !window.speechSynthesis) return;
-  try{ speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = "es-ES"; u.onstart = function(){ talking = true; }; u.onend = u.onerror = function(){ setTimeout(function(){ talking = false; }, 1500); }; speechSynthesis.speak(u); }catch(x){}
+  try{ said = { w:Core.key(t).split(" "), t:Date.now()+t.length*90+8000 }; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = "es-ES"; u.onstart = function(){ talking = true; }; u.onend = u.onerror = function(){ setTimeout(function(){ talking = false; }, 1500); }; speechSynthesis.speak(u); }catch(x){}
 }
 function lockOn(){ try{ if(navigator.wakeLock && !document.hidden) navigator.wakeLock.request("screen").then(function(w){ wake = w; }).catch(function(){}); }catch(x){} }
 document.addEventListener("visibilitychange", function(){ if(!document.hidden && P && !P.paused) lockOn(); });
@@ -1599,13 +1546,14 @@ document.addEventListener("visibilitychange", function(){ if(!document.hidden &&
 var NUM = ["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciseis","diecisiete","dieciocho","diecinueve","veinte"];
 function voiceCmd(t){
   if(talking || !P) return;
-  t = Core.key(t); var w = t.split(" ");
+  t = Core.key(t); var w = t.split(" "); if(w.length>4) return; // una orden es corta: lo demás es conversación
+  if(Date.now()<said.t && w.every(function(x){ return said.w.indexOf(x)>-1; })) return;
   function has(l){ return w.some(function(x){ return l.indexOf(x)>-1; }); }
   if(has(["hecho","hecha","echo"])){
     if(cur().kind!=="work") return;
     var n = null; w.forEach(function(x){ if(/^\d+$/.test(x)) n = +x; else if(NUM.indexOf(x)>-1) n = NUM.indexOf(x); });
     if(n!=null && step().type==="reps") P.v = Math.min(999,n); doneSet();
-  }else if(has(["siguiente","saltar"])) skip(); else if(has(["pausa","para","detente"])) pause(true); else if(has(["sigue","continua","reanuda"])) pause(false);
+  }else if(has(["siguiente","saltar"])) skip(); else if(has(["pausa","detente"])) pause(true); else if(has(["sigue","continua","reanuda"])) pause(false);
 }
 function voiceOn(){
   var SR = window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR || rec || !S.settings.voice) return;
@@ -1627,7 +1575,7 @@ function start(id, rival){
   if(P) return go("play");
   audio();
   P = { r:Core.cleanRoutine(Core.clone(r)), mini:id==="pausa", q:Core.queue(r,S.settings.ready), i:-1, t0:Date.now(), off:0, paused:0, log:{}, sid:Core.uid() };
-  if(r.g){ P.g = r.crew+":"+r.rid; P.gv = r.v; P.base = r.base; P.sp = []; P.rv = rival || (r.how==="t"||r.how==="m" ? rivalOf(id, S.profile.uid) : null); }
+  if(r.g){ P.g = r.crew+":"+r.rid; P.gv = r.v; P.base = r.base; P.sp = []; P.rv = rival || rivalOf(id, S.profile.uid); }
   P.q.length && enter(0); go("play"); run();
 }
 function run(){ clearInterval(tickT); tickT = setInterval(tick, 200); lockOn(); voiceOn(); }
@@ -1645,7 +1593,7 @@ function enter(i){
     P.w = pv ? pv.w : st.kg!=null ? st.kg : null;
   }
   if(q.kind==="ready") say("Prepárate. "+Core.short(st.name));
-  if(q.kind==="rest"){ var nx = nextWork(i); if(nx) say(nx.i===q.i && nx.set>1 ? "Descansa. Serie "+nx.set : "Descansa. Siguiente: "+Core.short(P.r.steps[nx.i].name)); }
+  if(q.kind==="rest"){ var nx = nextWork(i); if(nx) say(nx.i===q.i && nx.set>1 ? "Descansa. Serie "+nx.set : "Descansa. Después, "+Core.short(P.r.steps[nx.i].name)); }
   keep(); if(V.n==="play") render();
 }
 function tick(){
@@ -1726,7 +1674,7 @@ VIEWS.play = function(){
     if(k==="rest"&&last&&st.type==="reps") h += '<div class="kg" style="margin-top:14px;font-size:16px"><button data-a="fix" data-x="-1" aria-label="Corregir: una menos">'+ic("minus")+'</button><span class="num">Has hecho '+last.v+'</span><button data-a="fix" data-x="1" aria-label="Corregir: una más">'+ic("plus")+'</button></div>';
   }
   h += '</div>';
-  if(P.paused && P.g) h += '<p style="text-align:center;font-weight:500;margin-bottom:10px">Para el grupo, el tiempo en pausa también cuenta.</p>';
+  if(P.paused && P.g) h += '<p style="text-align:center;font-weight:500;margin-bottom:10px">El reloj del grupo sigue contando.</p>';
   if(P.paused) h += btn("Seguir","resume",null,"big full","play");
   else if(k==="work") h += btn(st.type==="time"?"Parar aquí":"Hecho","done",null,"big full","check");
   else h += '<div class="row" style="gap:8px">'+(k==="rest"?btn("−15 s","ar",-15,"o big"):"")+btn(k==="rest"?"Seguir ya":"Empezar ya","skip",null,"big grow")+(k==="rest"?btn("+15 s","ar",15,"o big"):"")+'</div>';
@@ -1741,7 +1689,7 @@ function sugFor(s, st, x, pr){ var g = Core.suggest(st,x,pr&&pr.e); if(!g || !s.
 VIEWS.fin = function(id){
   var s = session(id); if(!s || !F_ || F_.id!==id) return VIEWS.sesion(id);
   var n = s.ex.reduce(function(a,x){ return a+x.s.length; },0), wc = Core.weekCount(S.sessions, Core.weekStart(Date.now()));
-  var h = '<div class="fin"><p class="b">'+(wc>=S.plan.goal?"Objetivo de la semana cumplido":"Entreno terminado")+'</p><p class="disp num">'+mmss(s.sec)+'</p><p style="font-weight:500">'+plural(n,"serie")+' · día '+wc+' de '+S.plan.goal+' esta semana</p>'+(s.g?'<p class="b" style="margin-top:10px">Tiempo para el grupo: '+mmss(s.gt)+'. '+e(placeLine(s))+'</p>':"")+(s.pr.length?'<ul>'+s.pr.map(function(p){ return '<li>'+ic("flame")+' Récord · '+e(p)+'</li>'; }).join("")+'</ul>':"")+'</div>';
+  var h = '<div class="fin"><p class="b">'+(wc>=S.plan.goal?"Objetivo de la semana cumplido":"Entreno terminado")+'</p><p class="disp num">'+mmss(s.sec)+'</p><p style="font-weight:500">'+plural(n,"serie")+' · día '+wc+' de '+S.plan.goal+' esta semana</p>'+(s.g?'<p class="b" style="margin-top:10px">'+e(placeLine(s))+'</p>':"")+(s.pr.length?'<ul>'+s.pr.map(function(p){ return '<li>'+ic("flame")+' Récord · '+e(p)+'</li>'; }).join("")+'</ul>':"")+'</div>';
   h += '<div class="pad" style="max-width:620px;margin:0 auto;padding-bottom:calc(30px + var(--sab))"><section><h2>¿Cómo ha ido?</h2><p class="mute" style="margin:-6px 0 14px">Con esto se ajusta la próxima sesión.</p>';
   h += s.ex.map(function(x,i){
     var st = F_.steps.find(function(q){ return Core.key(q.name)===Core.key(x.n) && q.type===x.t; }), pr = Core.lastFor(S.sessions,x.n,s.id), sg = st && x.f!=null ? sugFor(s,st,x,pr) : null, on = F_.done[i];
@@ -1794,12 +1742,13 @@ var A = {
   icsask:function(){ readPlan(); if(!Object.keys(S.plan.days).length) return toast("Asigna alguna rutina a un día."); sheet('<h2>Avisos en tu calendario</h2><p class="mute" style="margin-top:6px">Se descarga un archivo que añade tus entrenos cada semana, con aviso 15 minutos antes.</p><label class="f" style="margin-top:16px">¿A qué hora entrenas?<select id="hr">'+Array.from({ length:18 },function(_,i){ return '<option value="'+(i+6)+'"'+(i+6===19?" selected":"")+'>'+(i+6)+':00</option>'; }).join("")+'</select></label><div class="acts"><button class="btn go big" data-a="fn" data-x="0">Descargar</button></div>', function(){ download("marcador.ics",Core.ics(S.plan,S.routines.concat(groupRoutines()),+val("hr"),Date.now()),"text/calendar"); closeSheet(); render(); }); },
   allex:function(){ T0.allEx = true; render(); }, moreh:function(){ T0.histN += 30; render(); }, img:image, copys:function(x){ copy(summaryText(session(x)),"Resumen copiado."); },
   dels:function(x){ var s = session(x); S.sessions = S.sessions.filter(function(q){ return q.id!==x; }); S.dead[x] = Date.now(); save(); S.crews.forEach(function(c){ box({ c:c.id, rm:x }); }); go("progreso",null,true); toast("Sesión borrada.",function(){ delete S.dead[x]; s.upd = Date.now()+1; S.sessions.push(s); S.sessions.sort(function(a,b){ return b.ts-a.ts; }); save(); refreshMe(); render(); }); },
+  crewmore:function(){ T0.allCr = true; render(); }, feedm:function(){ T0.feedN = (T0.feedN||6)+20; render(); }, sugno:function(x){ dropSug(x); }, sugyes:function(x){ x = x.split("|"); var r = crews[x[0]].routines.find(function(q){ return q.id===x[1]; }); if(r) addToGroup(x[0], r, x[1]); },
   crewadd:function(){ sheet('<h2>Grupos</h2><div class="acts">'+btn("Crear un grupo","crewnew",null,"go big")+btn("Tengo un código","crewjoin",null,"big")+btn("Cerrar","close",null,"line")+'</div>'); },
   crewnew:function(){ if(!user) return needAccount("Los grupos funcionan con cuenta, para que cada persona sea quien dice ser.", function(){ A.crewnew(); }); needName(function(){ sheet('<h2>Nombre del grupo</h2><input type="text" id="cn" maxlength="40" aria-label="Nombre del grupo" placeholder="La peña del sábado" style="margin-top:14px"><div class="acts"><button class="btn go big" data-a="fn">Crear grupo</button></div>', function(){ var n = val("cn").trim(); if(!n) return toast("Ponle un nombre."); createCrew(n); }); }); },
   crewjoin:function(){ if(!user) return needAccount("Entra o crea tu cuenta para unirte al grupo.", function(){ A.crewjoin(); }); sheet('<h2>Entrar en un grupo</h2><input type="text" id="cj" aria-label="Código o enlace del grupo" placeholder="Código o enlace" autocapitalize="characters" autocomplete="off" style="margin-top:14px"><div class="acts"><button class="btn go big" data-a="fn">Buscar grupo</button></div>', function(){ joinPrompt(val("cj")); }); },
-  crewdrop:leaveCrew, crewadd2:function(id){ ask("¿Qué rutina propones?","Quien organiza el grupo decidirá si entra en el plan.",S.routines.slice(0,12).map(function(r){ return [r.name,function(){ shareToCrew(id,r); }]; }).concat([["Cancelar",closeSheet,"line"]])); },
+  crewdrop:leaveCrew, crewadd2:function(id){ ask("¿Qué rutina sugieres?","Quien organiza el grupo decide si la añade.",S.routines.slice(0,12).map(function(r){ return [r.name,function(){ shareToCrew(id,r); }]; }).concat([["Cancelar",closeSheet,"line"]])); },
   crewopt:crewOptions,
-  ctab:function(x){ T0.crew = x; render(); }, invite:function(x){ inviteSheet(x,crews[x].name); }, chal:chalSheet, cheer:function(x){ x = x.split("|"); cheer(x[0],x[1]); },
+  invite:function(x){ inviteSheet(x,crews[x].name); }, cheer:function(x){ x = x.split("|"); cheer(x[0],x[1]); },
   sw:function(x){ if(x==="share"){ S.profile.share = !S.profile.share; touch(S.profile); refreshMe(); } else{ S.settings[x] = !S.settings[x]; if(x==="voice" && S.settings.voice && !(window.SpeechRecognition||window.webkitSpeechRecognition)){ S.settings.voice = false; toast("Este navegador no permite el control por voz."); } touch(S.settings); } render(); },
   theme:function(x){ S.settings.theme = x; touch(S.settings); applyTheme(); render(); }, color:function(x){ S.profile.color = +x; touch(S.profile); refreshMe(); render(); },
   google:google, areset:resetPass, amode:function(){ T0.auth = T0.auth==="new"?"in":"new"; acct.err = ""; var m = val("amail"); render(); var i = document.getElementById("amail"); if(i && !DEMO) i.value = m; }, signout:signOut, delacct:deleteAccount, dropcode:dropOldCode,
@@ -1831,11 +1780,10 @@ function delRoutine(x){
   Object.keys(S.plan.days).forEach(function(k){ if(S.plan.days[k]===x) delete S.plan.days[k]; }); touch(S.plan); go("rutinas",null,true);
   toast("Rutina borrada. Tu historial se conserva.", function(){ delete S.dead[x]; r.isPublic = false; r.publicId = null; r.upd = Date.now()+1; S.routines.push(r); S.plan.days = days; S.plan.upd = Date.now()+1; save(); render(); });
 }
-function fieldVal(inp){ var f = inp.dataset.f, x = inp.dataset.x; if(x==="P" || x[0]==="L") return inp.value; if(x==="G") return draft.wk; var r = routine(V.a); if(x==="R") return r.rounds; var s = r.steps.find(function(q){ return q.id===x; }); return f==="reps" ? s.reps||"" : s[f]==null ? "" : s[f]; }
+function fieldVal(inp){ var f = inp.dataset.f, x = inp.dataset.x; if(x==="P" || x[0]==="L") return inp.value; var r = routine(V.a); if(x==="R") return r.rounds; var s = r.steps.find(function(q){ return q.id===x; }); return f==="reps" ? s.reps||"" : s[f]==null ? "" : s[f]; }
 function setField(t){
   var f = t.dataset.f, x = t.dataset.x;
   if(x==="P"){ t.value = Core.num(t.value,1,7,3); return; } if(x && x[0]==="L") return; // nivel propio: se lee al guardar
-  if(x==="G"){ draft.wk = Math.round(Core.num(t.value,1,7,1)); return; }
   var r = routine(V.a); if(!r) return;
   if(!x) r[f] = t.value;
   else if(x==="R") r.rounds = Math.round(Core.num(t.value,1,20,1));
@@ -1857,12 +1805,11 @@ document.addEventListener("input", function(ev){
   if(t.id==="pq"){ T0.q = t.value; return render(); }
   if(t.id==="snote"){ var s = session(t.dataset.s); if(s){ s.note = t.value; touch(s); } return; }
   if(t.id==="pname"){ S.profile.name = t.value.slice(0,24); return touch(S.profile); }
-  if(t.dataset.f && t.dataset.x!=="P" && t.dataset.x!=="G") setField(t);
+  if(t.dataset.f && t.dataset.x!=="P") setField(t);
 });
 document.addEventListener("change", function(ev){
   var t = ev.target;
   if(t.id==="pname") refreshMe();
-  if(t.id==="dhow" && draft) draft.how = t.value;
   if(t.dataset && t.dataset.f && t.type==="number"){ setField(t); t.value = fieldVal(t); }
   if(t.id==="file" && t.files[0]) t.files[0].text().then(function(x){ var d = parse(x); if(!d || !Array.isArray(d.routines)) return toast("Ese archivo no es una copia de Marcador."); var n = Core.normalize(d); ask("Restaurar copia","La copia tiene "+plural(n.routines.length,"rutina")+" y "+plural(n.sessions.length,"entreno")+". Se añade a lo que ya tienes, sin borrar nada.",[["Restaurar",function(){ var now = Date.now(); n.routines.concat(n.sessions).forEach(function(q){ if(S.dead[q.id]){ delete S.dead[q.id]; q.upd = now+1; } }); S = Core.merge(n,S); save(); closeSheet(); render(); toast("Copia restaurada."); },"go"],["Cancelar",closeSheet,"line"]]); });
 });
