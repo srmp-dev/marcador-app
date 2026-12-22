@@ -1,6 +1,6 @@
 /* Marcador sin conexión. La página se pide siempre primero a la red, para que las
    versiones nuevas lleguen solas; si no hay red en 3 segundos, se abre la guardada. */
-var C = "marcador-v3b";
+var C = "marcador-v3c";
 self.addEventListener("install", function(e){ e.waitUntil(caches.open(C).then(function(c){ return c.addAll(["./","manifest.webmanifest","icon-192.png","icon-512.png"].map(function(u){ return new Request(u,{ cache:"reload" }); })); }).then(function(){ return self.skipWaiting(); })); });
 self.addEventListener("activate", function(e){ e.waitUntil(caches.keys().then(function(k){ return Promise.all(k.filter(function(n){ return n.indexOf("marcador-")===0 && n!==C; }).map(function(n){ return caches.delete(n); })); }).then(function(){ return self.clients.claim(); })); });
 self.addEventListener("fetch", function(e){
